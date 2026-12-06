@@ -1,11 +1,13 @@
+import ChatSimulatorTool from '@/tools/chat-simulator/index';
 import { getLocalizedToolManifest } from '@/tools/shared/localized-tool-manifest';
 
 import DynamicLoader, {
   getToolManifest,
 } from '@/core/tooling-engine/DynamicLoader';
 import { envConfigs } from '@/config';
+import { NativeAdvertisement } from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 import type { DynamicPage as DynamicPageType } from '@/shared/types/blocks/landing';
-import ChatSimulatorTool from '@/tools/chat-simulator/index';
 import { OtherTools } from '@/themes/tools/blocks/other-tools';
 import { ToolCaseShowcase } from '@/themes/tools/blocks/tool-case-showcase';
 import { ToolIntro } from '@/themes/tools/blocks/tool-intro';
@@ -31,6 +33,7 @@ export default async function DynamicPage({
     await getToolManifest(defaultTool),
     locale
   );
+  const ads = getAdsterraConfig();
   const activeSkin = manifest?.config?.skin_preset || 'default';
   const toolScopeClassName = `tool-root-${defaultTool} ds-tool-wrapper`;
   const toolSkinClassName = `skin-theme-${activeSkin}`;
@@ -55,6 +58,16 @@ export default async function DynamicPage({
           <DynamicLoader toolName={defaultTool} themeName="tools" />
         )}
       </ToolStage>
+
+      {defaultTool === 'chat-simulator' && ads.homepage && (
+        <div className="container">
+          <NativeAdvertisement
+            mode={ads.mode}
+            locale={locale || 'en'}
+            className="mx-auto max-w-4xl"
+          />
+        </div>
+      )}
 
       <ToolCaseShowcase toolName={defaultTool} />
 

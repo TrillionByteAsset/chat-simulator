@@ -2,6 +2,12 @@ import { getLocale } from 'next-intl/server';
 
 import { Link } from '@/core/i18n/navigation';
 import { ToolManifest, ToolNavItem } from '@/core/tooling-engine/types';
+import { envConfigs } from '@/config';
+import {
+  AdsterraPreferences,
+  SponsoredLink,
+} from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 import { PrivacyCookieSettings } from '@/shared/blocks/common/privacy-cookie-settings';
 
 const CONTACT_EMAIL = 'info@chat-simulator.top';
@@ -45,6 +51,7 @@ function dedupeFooterGroups(
  */
 export async function ToolFooter({ manifest }: { manifest: ToolManifest }) {
   const locale = await getLocale();
+  const ads = getAdsterraConfig();
   const isZh = locale.toLowerCase().startsWith('zh');
   const footerGroups = dedupeFooterGroups(manifest.footer?.groups || []);
   const defaultColumns: Array<{ title: string; items: ToolNavItem[] }> = [
@@ -180,6 +187,13 @@ export async function ToolFooter({ manifest }: { manifest: ToolManifest }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {envConfigs.default_tool === 'chat-simulator' &&
+              ads.mode !== 'off' && (
+                <>
+                  <SponsoredLink mode={ads.mode} locale={locale} inFooter />
+                  <AdsterraPreferences mode={ads.mode} locale={locale} />
+                </>
+              )}
             <PrivacyCookieSettings
               label={
                 isZh ? '隐私与 Cookie 设置' : 'Privacy and cookie settings'

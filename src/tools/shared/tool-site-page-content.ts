@@ -95,6 +95,8 @@ export function getToolSitePageContent({
 - 你可以通过 [Google Ads Settings](${GOOGLE_ADS_SETTINGS_URL}) 停用个性化广告，并可查看 Google 的 [隐私政策](${GOOGLE_PRIVACY_URL}) 与 [Cookie 政策](${GOOGLE_COOKIES_URL})。
 - 在法律要求取得同意的地区，个性化广告投放前必须通过 Google 认证的同意管理平台（CMP）提供选择。Google 的隐私消息发布并加载后，页面底部会显示“隐私与 Cookie 设置”，用于重新打开选择界面。
 
+- 如果本站启用 Adsterra，第三方广告组件在用户选择允许后才加载，并在独立的广告框内运行，不读取聊天、草稿或上传内容。你可以随时通过页面底部的“停用第三方广告”撤回选择。“广告：查看赞助商链接”是外部广告链接，只有主动点击才会打开第三方页面。广告服务提供方可能处理设备和请求信息用于展示及统计。
+
 ### 统计与第三方服务
 
 - 为了解网站稳定性、访问趋势或页面表现，网站可能使用统计分析、性能监控、托管安全或反滥用服务。
@@ -170,6 +172,8 @@ This page applies to the **${displayName}** website and its current tool pages.
 - Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on visits to this site and other sites on the Internet.
 - You can opt out of personalized advertising through [Google Ads Settings](${GOOGLE_ADS_SETTINGS_URL}) and learn more from Google's [Privacy Policy](${GOOGLE_PRIVACY_URL}) and [Cookies Policy](${GOOGLE_COOKIES_URL}).
 - Where consent is legally required, personalized advertising must not be served until choices are collected through a Google-certified consent management platform (CMP). Once a Google privacy message is published and loaded, the footer shows **Privacy and cookie settings** so the message can be reopened.
+
+- If Adsterra is enabled, third-party ad components load only after you allow them and run in isolated ad frames, without access to chat drafts or uploads. You can turn them off from the footer at any time. A link labeled “Advertisement: View sponsored offer” opens a third-party page only when you click it. The ad provider may process device and request information for delivery and measurement.
 
 ### Analytics and third-party services
 

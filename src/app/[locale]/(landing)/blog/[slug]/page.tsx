@@ -8,6 +8,8 @@ import {
 } from '@/lib/seo/blog-structured-data';
 import { setRequestLocale } from 'next-intl/server';
 
+import { ArticleSticky } from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 import { AdsensePageScript } from '@/shared/blocks/common/adsense-page-script';
 import { BlogDetail } from '@/themes/default/blocks/blog-detail';
 
@@ -48,6 +50,7 @@ export default async function BlogDetailPage({
     notFound();
   }
 
+  const ads = getAdsterraConfig();
   const articleStructuredData = getBlogPostStructuredData({
     locale,
     post,
@@ -77,6 +80,9 @@ export default async function BlogDetailPage({
         }}
       />
       <BlogDetail post={post} />
+      {ads.articleSticky && !post.noindex && (
+        <ArticleSticky mode={ads.mode} locale={locale} />
+      )}
     </>
   );
 }

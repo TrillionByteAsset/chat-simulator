@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
 import { PortableText, toPlainText } from '@portabletext/react';
 import type { PortableTextBlock } from '@portabletext/types';
+
+import { articleAdIndex } from '@/shared/blocks/ads/adsterra-policy';
 
 import { urlForImage } from './image';
 
@@ -16,9 +19,7 @@ type PortableBlock = PortableTextBlock & {
 
 export function getPortableTextToc(blocks: PortableBlock[] = []) {
   return blocks
-    .filter((block) =>
-      ['h2', 'h3', 'h4'].includes(block.style || '')
-    )
+    .filter((block) => ['h2', 'h3', 'h4'].includes(block.style || ''))
     .map((block) => {
       const title = toPlainText([block]).trim();
       const depthMap: Record<string, number> = {
@@ -38,16 +39,26 @@ export function getPortableTextToc(blocks: PortableBlock[] = []) {
 
 export function SanityPortableText({
   value,
+  advertisement,
 }: {
+  advertisement?: ReactNode;
   value: PortableBlock[] | undefined;
 }) {
   if (!value?.length) {
     return null;
   }
 
+  const index = articleAdIndex(value);
+  const blocks = advertisement
+    ? [
+        ...value.slice(0, index),
+        { _type: 'chatSimulatorAdSlot', _key: 'chat-simulator-article-ad' },
+        ...value.slice(index),
+      ]
+    : value;
   return (
     <PortableText
-      value={value}
+      value={blocks}
       components={{
         block: {
           h2: ({ children, value }) => {
@@ -81,13 +92,10 @@ export function SanityPortableText({
           },
         },
         types: {
+          chatSimulatorAdSlot: () => advertisement || null,
           image: ({ value }) => {
             const imageUrl = value?.asset
-              ? urlForImage(value)
-                  .width(1600)
-                  .fit('max')
-                  .auto('format')
-                  .url()
+              ? urlForImage(value).width(1600).fit('max').auto('format').url()
               : null;
 
             if (!imageUrl) {

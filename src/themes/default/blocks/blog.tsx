@@ -1,8 +1,11 @@
+import { Fragment } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
 import { Calendar } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { Link } from '@/core/i18n/navigation';
+import { NativeAdvertisement } from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 import { Tabs } from '@/shared/blocks/common/tabs';
 import { cn } from '@/shared/lib/utils';
 import {
@@ -26,6 +29,8 @@ export async function Blog({
   posts: PostType[];
 }) {
   const t = await getTranslations('pages.blog.messages');
+  const locale = await getLocale();
+  const ads = getAdsterraConfig();
   const tabs: Tab[] = [];
   categories?.map((category: CategoryType) => {
     tabs.push({
@@ -63,66 +68,75 @@ export async function Blog({
         {posts && posts.length > 0 ? (
           <div className="flex w-full flex-wrap items-start">
             {posts?.map((item, idx) => (
-              <Link
-                key={idx}
-                href={item.url || ''}
-                target={item.target || '_self'}
-                className="w-full p-4 md:w-1/3"
-              >
-                <div className="border-border flex flex-col overflow-clip rounded-xl border">
-                  {item.image && (
-                    <div>
-                      <img
-                        src={item.image}
-                        alt={item.title || ''}
-                        className="aspect-16/9 h-full w-full object-cover object-center"
-                      />
-                    </div>
-                  )}
-                  <div className="px-4 py-4 md:px-4 md:py-4 lg:px-4 lg:py-4">
-                    <h3 className="mb-3 text-lg font-semibold md:mb-4 md:text-xl lg:mb-6">
-                      {item.title}
-                    </h3>
-                    <p className="text-muted-foreground mb-3 md:mb-4 lg:mb-6">
-                      {item.description}
-                    </p>
+              <Fragment key={item.id || item.url || idx}>
+                <Link
+                  href={item.url || ''}
+                  target={item.target || '_self'}
+                  className="w-full p-4 md:w-1/3"
+                >
+                  <div className="border-border flex flex-col overflow-clip rounded-xl border">
+                    {item.image && (
+                      <div>
+                        <img
+                          src={item.image}
+                          alt={item.title || ''}
+                          className="aspect-16/9 h-full w-full object-cover object-center"
+                        />
+                      </div>
+                    )}
+                    <div className="px-4 py-4 md:px-4 md:py-4 lg:px-4 lg:py-4">
+                      <h3 className="mb-3 text-lg font-semibold md:mb-4 md:text-xl lg:mb-6">
+                        {item.title}
+                      </h3>
+                      <p className="text-muted-foreground mb-3 md:mb-4 lg:mb-6">
+                        {item.description}
+                      </p>
 
-                    <div className="text-muted-foreground flex items-center text-xs">
-                      {item.created_at && (
-                        <div className="flex items-center gap-2">
-                          <Calendar className="size-4" />
-                          {item.created_at}
-                        </div>
-                      )}
-                      <div className="flex-1"></div>
-                      {(item.author_name || item.author_image) && (
-                        <div className="flex items-center gap-2">
-                          {item.author_image && (
-                            <Avatar>
-                              <AvatarImage
-                                src={item.author_image || ''}
-                                alt={item.author_name || ''}
-                                className="size-6 rounded-full"
-                              />
-                              <AvatarFallback>
-                                {item.author_name?.charAt(0) || 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                          )}
-                          {item.author_name}
-                        </div>
-                      )}
-                    </div>
+                      <div className="text-muted-foreground flex items-center text-xs">
+                        {item.created_at && (
+                          <div className="flex items-center gap-2">
+                            <Calendar className="size-4" />
+                            {item.created_at}
+                          </div>
+                        )}
+                        <div className="flex-1"></div>
+                        {(item.author_name || item.author_image) && (
+                          <div className="flex items-center gap-2">
+                            {item.author_image && (
+                              <Avatar>
+                                <AvatarImage
+                                  src={item.author_image || ''}
+                                  alt={item.author_name || ''}
+                                  className="size-6 rounded-full"
+                                />
+                                <AvatarFallback>
+                                  {item.author_name?.charAt(0) || 'U'}
+                                </AvatarFallback>
+                              </Avatar>
+                            )}
+                            {item.author_name}
+                          </div>
+                        )}
+                      </div>
 
-                    {/* {blog.readMoreText && (
+                      {/* {blog.readMoreText && (
                       <p className="flex items-center hover:underline">
                         {blog.readMoreText}
                         <ArrowRight className="ml-2 size-4" />
                       </p>
                     )} */}
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+                {idx === 2 &&
+                  ads.mode !== 'off' &&
+                  !(ads.socialBar && currentCategory?.slug === 'all') &&
+                  posts.length > 3 && (
+                    <div className="w-full px-4">
+                      <NativeAdvertisement mode={ads.mode} locale={locale} />
+                    </div>
+                  )}
+              </Fragment>
             ))}
           </div>
         ) : (

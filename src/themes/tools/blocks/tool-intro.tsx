@@ -1,10 +1,11 @@
-import MarkdownIt from 'markdown-it';
-
 import { getLocalizedToolManifest } from '@/tools/shared/localized-tool-manifest';
+import MarkdownIt from 'markdown-it';
 import { getLocale } from 'next-intl/server';
 
 import { getToolManifest } from '@/core/tooling-engine/DynamicLoader';
 import { envConfigs } from '@/config';
+import { SponsoredLink } from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 
 // 初始化 Markdown 解析器
 const md = new MarkdownIt({ html: true, breaks: true });
@@ -23,6 +24,7 @@ export async function ToolIntro({ toolName }: { toolName?: string }) {
     locale
   );
 
+  const ads = getAdsterraConfig();
   const usage = manifest?.usage;
   const platformRoadmap = manifest?.platformRoadmap;
 
@@ -48,12 +50,14 @@ export async function ToolIntro({ toolName }: { toolName?: string }) {
     description,
     html,
     cardClassName = '',
+    sponsored = false,
   }: {
     eyebrow: string;
     title?: string;
     description?: string;
     html?: string;
     cardClassName?: string;
+    sponsored?: boolean;
   }) => {
     const hasTitle = !!title;
     const hasDesc = !!description;
@@ -88,6 +92,12 @@ export async function ToolIntro({ toolName }: { toolName?: string }) {
             </p>
           ) : null}
 
+          {sponsored && ads.mode !== 'off' && (
+            <div className="mt-4">
+              <SponsoredLink mode={ads.mode} locale={locale} />
+            </div>
+          )}
+
           {hasContent ? (
             <div className={hasDesc || hasTitle ? 'mt-8' : ''}>
               <div
@@ -112,6 +122,7 @@ export async function ToolIntro({ toolName }: { toolName?: string }) {
               title: usage.title,
               description: usage.description,
               html: htmlContent,
+              sponsored: targetTool === 'chat-simulator',
             })
           : null}
 

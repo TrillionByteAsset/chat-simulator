@@ -1,0 +1,16 @@
+# Chat Simulator · Adsterra
+
+## Placement and switches
+
+- Set `ADSTERRA_MODE=preview ADSTERRA_ARTICLE_STICKY=true ADSTERRA_SOCIAL_BAR=true` for a fully inert local preview. It never loads vendor scripts, opens Smartlink, or counts impressions. The project defaults to `ADSTERRA_MODE=off`.
+- For the current local setup, run `ADSTERRA_MODE=preview ADSTERRA_ARTICLE_STICKY=true ADSTERRA_SOCIAL_BAR=true pnpm exec next dev --webpack --hostname 127.0.0.1 --port 3011` and open `http://localhost:3011/zh`. The Turbopack development cache fails to open here, and the unprefixed English route currently loops between `/` and `/en` in local development; this is a separate routing issue and does not enable live ads.
+- In preview, the native banner appears below the homepage editor and before Fun Cases. Real homepage ads additionally require `ADSTERRA_HOME_ADS_CONFIRMED=true`. Leave that flag off until Adsterra confirms sandbox support and impression reporting for this particular unit. The ad document and editor must remain isolated.
+- Desktop article native placement is immediately before the third H2 after at least two paragraphs and four paragraphs overall. Short articles put it after the body. It does not change Sanity content, heading IDs, or the table of contents. When the sticky switch is enabled, suitable mobile widths get a dismissible 320×50 instead, not both. Extremely narrow screens fall back to a native inline slot.
+- Blog and category listings can show native after the first three cards. Social Bar is independent, off by default, and only replaces the native slot on the blog index. Its script is the last element in the isolated ad document immediately before `</body>`; nothing from the ad vendor is executed in the main site's document. The publisher controls the close button. The 176px fixed corner frame is for non-interstitial Social Bar creatives; validate the format and permissions with Adsterra before enabling it. Do not enable if their unit renders clipped or requires a top-window script.
+- Smartlink is clearly labeled and appears once on the homepage inside How To Use, and once in the footer of public blog/category/article, FAQ and About pages (including localized versions). It is a normal click-only external link, not a forced redirect, and is excluded from the editor's controls, legal, auth, admin, and Studio. Preview uses inert text instead of a link. The standalone editor is ad-free.
+
+## Preflight before a separately approved live rollout
+
+1. Test CSS at 320, 390 and desktop widths; verify browser back/navigation and close behavior. Only launch a format after verifying its sandboxed iframe behavior, size, and recognized impression reporting with Adsterra. The browser sandbox intentionally omits `allow-same-origin` and top navigation. Do not grant them as a fix.
+2. Confirm the actual vendor/data-use disclosures and consent requirements. Live script ads are fail-closed until the visitor explicitly allows them using the site footer; turning them off removes the frames. This switch is not a claim of compliance with any specific CMP or law.
+3. Roll out one page/placement at a time, with each optional overlay initially off. Set `ADSTERRA_MODE=off` and redeploy to remove all placements if needed. Never click your own live ads while testing.

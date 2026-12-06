@@ -1,3 +1,5 @@
+import { NativeAdvertisement } from '@/shared/blocks/ads/adsterra';
+import { getAdsterraConfig } from '@/shared/blocks/ads/adsterra-config';
 import type { Category, Post } from '@/shared/types/blocks/blog';
 
 import { isSanityConfigured, sanityFetch } from './client';
@@ -207,11 +209,25 @@ export async function getPostBySlug(locale: SanityLocale, slug: string) {
     return null;
   }
 
+  const ads = getAdsterraConfig();
   return {
     author_bio: post.author?.bio,
     author_image: getImageUrl(post.author?.image, 240),
     author_name: post.author?.name,
-    body: <SanityPortableText value={post.body} />,
+    body: (
+      <SanityPortableText
+        value={post.body}
+        advertisement={
+          ads.mode !== 'off' && !post.noindex ? (
+            <NativeAdvertisement
+              mode={ads.mode}
+              locale={locale}
+              desktopOnly={ads.articleSticky}
+            />
+          ) : undefined
+        }
+      />
+    ),
     categories: post.categories?.map(mapCategory) || [],
     created_at: formatDate(post.publishedAt),
     description: post.excerpt,
